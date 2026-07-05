@@ -68,6 +68,11 @@ export function ResumeMarkdownApp() {
         {settingsOpen && <SettingsPanel />}
         {aiPanelOpen && <AIPanel />}
       </main>
+      {viewMode === "editor" && (
+        <div className="resume-print-only" aria-hidden="true">
+          <ResumePreview />
+        </div>
+      )}
       <StatusBar />
       <Toaster />
     </div>
