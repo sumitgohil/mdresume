@@ -136,4 +136,14 @@ import { ResumeMarkdownApp } from "@/components/editor/ResumeMarkdownApp";
       display: block;
     }
   }
+
+  @media print {
+    .editor-small-screen {
+      display: none !important;
+    }
+
+    .editor-desktop-app {
+      display: block !important;
+    }
+  }
 </style>

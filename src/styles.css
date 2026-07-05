@@ -702,6 +702,10 @@
 }
 
 /* Print: only the resume with pixel-perfect margins and dimensions */
+.resume-print-only {
+  display: none;
+}
+
 @media print {
   @page {
     margin: 0 !important; /* Strips browser default headers/footers and margins */
@@ -712,6 +716,10 @@
     margin: 0 !important;
     padding: 0 !important;
     background: white !important;
+  }
+
+  .resume-print-only {
+    display: block !important;
   }
 
   body * {
