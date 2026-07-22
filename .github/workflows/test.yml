@@ -12,19 +12,16 @@ jobs:
   quality:
     name: Fast quality checks
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: MdResumeAstro
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
         with:
           version: 9
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: MdResumeAstro/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm test:component
@@ -37,29 +34,26 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.61.1-noble
       options: --user 1001
-    defaults:
-      run:
-        working-directory: MdResumeAstro
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
         with:
           version: 9
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: MdResumeAstro/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:e2e:smoke
       - name: Upload browser artifacts
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: playwright-smoke-artifacts
           path: |
-            MdResumeAstro/playwright-report
-            MdResumeAstro/test-results
+            playwright-report
+            test-results
           if-no-files-found: ignore
 
   browser-full:
@@ -69,27 +63,24 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.61.1-noble
       options: --user 1001
-    defaults:
-      run:
-        working-directory: MdResumeAstro
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
         with:
           version: 9
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: MdResumeAstro/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:e2e
       - name: Upload browser artifacts
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: playwright-full-artifacts
           path: |
-            MdResumeAstro/playwright-report
-            MdResumeAstro/test-results
+            playwright-report
+            test-results
           if-no-files-found: ignore
