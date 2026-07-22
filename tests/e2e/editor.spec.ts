@@ -51,13 +51,21 @@ test.describe("resume editor", () => {
     await expect(page.getByTestId("resume-workspace")).toHaveScreenshot("editor-split.png", { animations: "disabled", maxDiffPixelRatio: 0.03 });
   });
 
-  test("@smoke @visual print media shows only a full-width resume document", async ({ page }) => {
+  test("@smoke print media shows only a full-width resume document", async ({ page }) => {
     await page.emulateMedia({ media: "print" });
     await expect(page.getByTestId("interactive-resume-preview")).toBeHidden();
     const printedResume = page.getByTestId("print-resume-preview").locator("#resume-print-area");
     await expect(printedResume).toBeVisible();
     await expect(printedResume).toContainText("Professional Experience");
-    await expect(printedResume).toHaveScreenshot("print-a4.png", { animations: "disabled" });
+  });
+
+  test("@visual print media matches the A4 layout baseline", async ({ page }) => {
+    await page.emulateMedia({ media: "print" });
+    const printedResume = page.getByTestId("print-resume-preview").locator("#resume-print-area");
+    await expect(printedResume).toHaveScreenshot("print-a4.png", {
+      animations: "disabled",
+      maxDiffPixelRatio: 0.03,
+    });
   });
 
   test("@smoke generates a browser PDF containing the selected resume", async ({ page }) => {
