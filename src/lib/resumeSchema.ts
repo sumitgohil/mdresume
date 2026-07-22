@@ -190,7 +190,7 @@ export function validateResumeMarkdown(md: string): ResumeValidationIssue[] {
     });
   }
 
-  if (hasValue(parsed.data.email) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parsed.data.email)) {
+  if (hasValue(parsed.data.email) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parsed.data.email!)) {
     issues.push({
       id: "invalid-email",
       severity: "warning",
@@ -201,7 +201,7 @@ export function validateResumeMarkdown(md: string): ResumeValidationIssue[] {
 
   for (const field of ["github", "linkedin", "website"] as const) {
     const value = parsed.data[field];
-    if (hasValue(value) && !isLikelyUrl(value)) {
+    if (hasValue(value) && !isLikelyUrl(value!)) {
       issues.push({
         id: `invalid-${field}`,
         severity: "warning",

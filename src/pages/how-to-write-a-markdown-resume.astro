@@ -1,0 +1,50 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { breadcrumbSchema, webApplicationSchema } from "@/lib/seo";
+---
+
+<BaseLayout
+  title="How to Write a Markdown Resume"
+  description="Learn how to write a Markdown resume with frontmatter, clear sections, measurable experience bullets, themes, and PDF export."
+  pathname="/how-to-write-a-markdown-resume"
+  imageAlt="How to write a Markdown resume in the MDResume editor"
+  schema={[
+    webApplicationSchema(),
+    breadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "How to Write a Markdown Resume", path: "/how-to-write-a-markdown-resume" },
+    ]),
+  ]}
+>
+  <section class="page-hero"><div class="container" style="max-width: 820px;">
+    <p class="eyebrow"><a href="/">MDResume</a> / Guide</p>
+    <h1>How to write a Markdown resume</h1>
+    <p>Markdown keeps your resume as readable source text instead of a fragile formatted file. Use it to keep a source of truth, tailor versions deliberately, and export polished PDFs when you are ready.</p>
+    <div class="hero-actions"><a class="button primary" href="/editor">Start in the editor</a><a class="button" href="/examples">Browse technical examples</a></div>
+  </div></section>
+  <section class="section border-top"><div class="container blog-post-content" style="max-width: 820px;">
+    <h2>Start with contact frontmatter</h2>
+    <p>Put stable contact details at the top of your source. MDResume uses this information to create a consistent header while the rest of the resume stays ordinary Markdown.</p>
+    <pre><code>---
+name: Alex Chen
+title: Senior Software Engineer
+email: alex@example.com
+location: San Francisco, CA
+linkedin: linkedin.com/in/alexchen
+---</code></pre>
+    <h2>Use familiar resume sections</h2>
+    <p>Use headings such as <strong>Professional Summary</strong>, <strong>Technical Skills</strong>, <strong>Professional Experience</strong>, and <strong>Education</strong>. Clear labels help a human reader scan the document and avoid forcing an unusual structure on a parser.</p>
+    <pre><code>## Professional Experience
+
+### Senior Software Engineer | Example Company
+
+- Built an onboarding service that reduced activation time by 42%.
+- Added observability for critical workflows and shortened incident detection.</code></pre>
+    <h2>Write evidence-led bullets</h2>
+    <p>Start with an action, name the system or scope, and include a truthful outcome where you have one. MDResume can flag weak bullets and offer AI suggestions, but you should confirm the facts, metrics, and wording before they become part of your resume.</p>
+    <h2>Make versions for real opportunities</h2>
+    <p>Keep a broad base resume, then make a focused version for a role. Use tabs, snapshots, and comparison before replacing anything. For more concrete patterns, review the <a href="/examples/software-engineer-resume">software engineer example</a> or <a href="/examples/backend-engineer-resume">backend engineer example</a>.</p>
+    <h2>Preview, then export</h2>
+    <p>Choose an <a href="/templates">ATS-friendly Markdown resume theme</a>, review the page breaks, and <a href="/markdown-resume-to-pdf">export a selectable-text PDF</a>. Keep both the Markdown source and the final PDF for the applications you send.</p>
+  </div></section>
+</BaseLayout>

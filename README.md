@@ -1,27 +1,31 @@
 # MDResume
 
-MDResume is an open-source Markdown resume builder for people who want a clean, portable way to write resumes, preview
-them, and export polished PDFs. The public website is built with Astro for fast static pages, while the interactive
-resume editor runs as a React island on `/editor`.
+MDResume is an open-source resume workspace for people who want a clean, portable way to write, improve, organize,
+version, share, and export resumes. The public website is built with Astro for fast static pages, while the interactive
+resume workspace runs as a React island on `/editor`.
 
 - Website: https://mdresume.app/
 - Repository: https://github.com/sumitgohil/mdresume
 
 The project is designed around a simple idea: the resume source should stay readable and reusable. Users write structured
-Markdown, choose an ATS-friendly template, preview changes live, and optionally use BYOK AI tools for resume review,
-keyword checks, bullet rewrites, and cover-letter drafts.
+Markdown, choose an ATS-friendly template, preview changes live, and optionally use BYOK AI tools for recruiter review,
+summary writing, bullet rewrites, and tailored drafts.
 
 ![MDResume editor screenshot](public/editor.png)
 
 ## What You Can Do
 
-- Write resume content in Markdown.
-- Preview the resume live while editing.
-- Switch between professional resume templates and themes.
-- Export a polished PDF from the browser.
+- Write resume content in Markdown with shortcuts, slash snippets, and live preview.
+- Organize sections with an outline; reorder or hide them without rewriting content.
+- Manage multiple resumes, duplicate drafts, and switch between versions in tabs.
+- Save automatic and manual snapshots; compare, restore, or fork an earlier version.
+- Switch between professional resume templates and tune typography, spacing, margins, and dividers.
+- Preview page breaks and export a polished, selectable-text PDF from the browser.
+- Import and export Markdown, or create a complete local backup.
+- Optionally sync and publish a shareable resume with Puter Cloud.
 - Browse role-specific resume templates and examples.
 - Read long-form resume writing guides.
-- Use optional bring-your-own-key AI resume review tools.
+- Use optional bring-your-own-key or Puter-powered AI for recruiter review, summaries, bullet rewrites, and tailored drafts.
 - Keep the core resume workflow usable without signup or a hosted backend.
 
 ## Tech Stack
@@ -44,11 +48,11 @@ MdResumeAstro/
     llms.txt                # LLM-facing product reference
     _headers                # Cloudflare Pages headers
   src/
-    components/             # Astro and React UI components
+    components/             # Astro and React UI components, dialogs, editor tools
     content/blog/           # Markdown blog posts
     data/resume.ts          # Resume templates and examples
     layouts/BaseLayout.astro
-    lib/                    # SEO, parser, schema, AI, and editor helpers
+    lib/                    # SEO, parser, schema, AI, backup, cloud, and editor helpers
     pages/                  # Astro routes
     store/resumeStore.ts    # Editor state
   tests/                    # Vitest coverage
@@ -70,7 +74,7 @@ The development server prints the local URL in the terminal. The main routes are
 - `/` - product home page
 - `/templates` - ATS-friendly resume template gallery
 - `/examples` - role-specific resume examples
-- `/ai-resume` - BYOK AI resume workflow page
+- `/ai-resume` - AI resume workflow page
 - `/blog` - resume writing guides
 - `/editor` - interactive Markdown resume editor
 - `/sitemap.xml`, `/robots.txt`, `/llms.txt` - crawler and AI discovery files
@@ -153,6 +157,7 @@ The tests cover:
 - AI evaluation prompt contracts.
 - SEO helper output and schema generation.
 - Static crawler files and deployment headers.
+- Resume-directive, outline, and editor helper behavior.
 
 For user-facing or routing changes, also run:
 

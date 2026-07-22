@@ -34,11 +34,35 @@ describe("cloudflare public files", () => {
     const editor = readFileSync("src/pages/editor/index.astro", "utf8");
 
     expect(sitemap).toContain('"/ai-resume"');
+    expect(sitemap).toContain('"/markdown-resume-to-pdf"');
+    expect(sitemap).toContain('"/how-to-write-a-markdown-resume"');
+    expect(sitemap).toContain('"/examples/software-engineer-resume"');
+    expect(sitemap).toContain('"/examples/backend-engineer-resume"');
+    expect(sitemap).toContain("post.data.publishDate.toISOString");
+    expect(sitemap).not.toContain("new Date().toISOString");
     expect(sitemap).not.toContain('"/editor"');
     expect(robots).toContain("Disallow: /editor");
     expect(robots).toContain("GPTBot");
     expect(robots).toContain("ClaudeBot");
     expect(editor).toContain('content="noindex, nofollow"');
+  });
+
+  it("keeps primary query targeting and the four public SEO pages explicit", () => {
+    const home = readFileSync("src/pages/index.astro", "utf8");
+    const markdownGuide = readFileSync("src/pages/how-to-write-a-markdown-resume.astro", "utf8");
+    const pdfGuide = readFileSync("src/pages/markdown-resume-to-pdf.astro", "utf8");
+    const examplePage = readFileSync("src/pages/examples/[slug].astro", "utf8");
+    const llms = readFileSync("public/llms.txt", "utf8");
+
+    expect(home).toContain('title="Markdown Resume Builder – ATS-Friendly PDF Export | MDResume"');
+    expect(home).toContain("Markdown Resume Builder for a sharper job search.");
+    expect(markdownGuide).toContain("<h1>How to write a Markdown resume</h1>");
+    expect(pdfGuide).toContain("<h1>Export a Markdown resume to a clean PDF</h1>");
+    expect(examplePage).toContain('"software-engineer"');
+    expect(examplePage).toContain('"backend-engineer"');
+    expect(examplePage).toContain("themeId={template.themeId} compact");
+    expect(llms).toContain("https://mdresume.app/markdown-resume-to-pdf");
+    expect(llms).toContain("https://mdresume.app/examples/software-engineer-resume");
   });
 
   it("keeps Astro performance integrations and local font preloads configured", () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { examples, findTemplate, templates, THEMES } from "../src/data/resume";
 import { parseResume, validateResumeMarkdown } from "../src/lib/resumeSchema";
+import { lintMarkdown } from "../src/lib/bulletLinter";
 
 describe("resume content data", () => {
   it("keeps theme, template, and example identifiers unique", () => {
@@ -49,6 +50,14 @@ describe("resume content data", () => {
       expect(parsed.content.match(/^\s*[-*]\s+/gm)?.length || 0, example.id).toBeGreaterThanOrEqual(3);
       expect(blockingIssues, example.id).toEqual([]);
     }
+  });
+
+  it("keeps bundled examples above the bullet-quality warning bar", () => {
+    const issues = examples.flatMap((example) =>
+      lintMarkdown(example.markdown).map((issue) => ({ example: example.id, ...issue })),
+    );
+
+    expect(issues).toEqual([]);
   });
 
   it("falls back to the first template for unknown template ids", () => {

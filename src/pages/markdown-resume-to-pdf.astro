@@ -1,0 +1,43 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { breadcrumbSchema, webApplicationSchema } from "@/lib/seo";
+---
+
+<BaseLayout
+  title="Markdown Resume to PDF – ATS-Friendly Export"
+  description="Export a Markdown resume to a clean, selectable-text PDF with ATS-friendly structure, page-break preview, and browser print controls."
+  pathname="/markdown-resume-to-pdf"
+  imageAlt="MDResume Markdown resume to PDF export workflow"
+  schema={[
+    webApplicationSchema(),
+    breadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Markdown Resume to PDF", path: "/markdown-resume-to-pdf" },
+    ]),
+  ]}
+>
+  <section class="page-hero">
+    <div class="container" style="max-width: 820px;">
+      <p class="eyebrow"><a href="/">MDResume</a> / Export</p>
+      <h1>Export a Markdown resume to a clean PDF</h1>
+      <p>MDResume turns your editable Markdown source into a browser-generated, selectable-text PDF. Keep the source portable, check the final layout, then save the version you are ready to send.</p>
+      <div class="hero-actions"><a class="button primary" href="/editor">Open the PDF workspace</a><a class="button" href="/how-to-write-a-markdown-resume">Write the Markdown first</a></div>
+    </div>
+  </section>
+
+  <section class="section border-top"><div class="container blog-post-content" style="max-width: 820px;">
+    <h2>What a good resume PDF needs</h2>
+    <p>A resume PDF should be readable by a person and usable by applicant tracking systems. That means conventional section labels, a simple layout, selectable text, and a review step before you submit. MDResume themes use a clear single-column document flow so your content remains the center of the page.</p>
+    <h2>Export workflow</h2>
+    <ol>
+      <li>Choose a Markdown resume theme and review the live preview.</li>
+      <li>Set paper size and margins in the workspace. Use the page-break guides to spot awkward splits before printing.</li>
+      <li>Open <strong>Save PDF</strong>, choose your browser’s PDF destination, and keep the intended paper size and layout selected.</li>
+      <li>Open the saved file and confirm headings, bullets, links, dates, and page breaks are readable.</li>
+    </ol>
+    <h2>Check the exported document, not just the preview</h2>
+    <p>Before using any resume, select text in the PDF, search for a heading, and make sure important bullets did not split in an unhelpful place. Do not promise that any layout will guarantee ATS performance: the goal is a clean, conventional document that makes your real experience easy to parse and review.</p>
+    <h2>Keep a source you can update</h2>
+    <p>Save the Markdown alongside the PDF. When you tailor your experience for another role, create a new resume or snapshot rather than overwriting the version you already sent. See the <a href="/examples/software-engineer-resume">software engineer resume example</a> or <a href="/examples/backend-engineer-resume">backend engineer resume example</a> for role-specific structure.</p>
+  </div></section>
+</BaseLayout>

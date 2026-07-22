@@ -86,4 +86,16 @@ describe("seo helpers", () => {
     expect(application.creator).toMatchObject({ name: SITE.author, url: SITE.authorUrl });
     expect(post.author).toMatchObject({ name: SITE.author, url: SITE.authorUrl });
   });
+
+  it("describes the current resume-workspace capabilities in application schema", () => {
+    const application = webApplicationSchema();
+
+    expect(application.featureList).toEqual(expect.arrayContaining([
+      "AI Studio recruiter review and professional summaries",
+      "Bullet quality feedback and targeted AI rewrites",
+      "Multiple resume workspaces and tabs",
+      "Version history, snapshots, restore, and comparison",
+      "Optional Puter cloud sync and shareable resume pages",
+    ]));
+  });
 });

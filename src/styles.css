@@ -722,6 +722,12 @@
     display: block !important;
   }
 
+  /* The interactive preview is wrapped for scrolling and page-break guides.
+     Do not let those layout wrappers become the containing block for print. */
+  .resume-workspace-preview {
+    display: none !important;
+  }
+
   body * {
     visibility: hidden;
   }
@@ -739,6 +745,7 @@
       --rp-print-width,
       210mm
     ) !important; /* Locks print width physically to prevent text re-wrapping */
+    max-width: none !important;
     box-shadow: none !important;
     border: none !important;
     margin: 0 !important;

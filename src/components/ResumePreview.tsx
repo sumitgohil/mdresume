@@ -4,6 +4,7 @@ import remarkGfm from "remark-gfm";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { parseResume } from "@/lib/parseResume";
 import { remarkResumeDirectives } from "@/lib/resumeMarkdownDirectives";
+import { filterHiddenSections } from "@/lib/outlineParser";
 import { useResumeStore, useActiveResume } from "@/store/resumeStore";
 
 const MARGIN_MAP = {
@@ -19,8 +20,11 @@ const PAPER_WIDTH = {
 
 const resumeRemarkPlugins = [remarkGfm, remarkDirective, remarkResumeDirectives];
 
-export function ResumePreview() {
-  const doc = useActiveResume();
+export type ResumePreviewDoc = ReturnType<typeof useActiveResume>;
+
+export function ResumePreview({ doc: docOverride }: { doc?: ResumePreviewDoc } = {}) {
+  const activeDoc = useActiveResume();
+  const doc = docOverride ?? activeDoc;
   const isAutoAdjusting = useResumeStore((s) => s.isAutoAdjusting);
   const [debounced, setDebounced] = useState(doc.markdown);
 
@@ -29,7 +33,12 @@ export function ResumePreview() {
     return () => clearTimeout(t);
   }, [doc.markdown]);
 
-  const { data, content, bodyHeader } = useMemo(() => parseResume(debounced), [debounced]);
+  const effective = useMemo(
+    () => filterHiddenSections(debounced, doc.hiddenSections || []),
+    [debounced, doc.hiddenSections],
+  );
+  const { data, content, bodyHeader } = useMemo(() => parseResume(effective), [effective]);
+
   const s = doc.settings;
 
   const style = {

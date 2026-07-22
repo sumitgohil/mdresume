@@ -28,6 +28,38 @@ import type {
   ResumeEvaluationReport,
 } from "@/lib/resumeEvaluation";
 import { toast } from "sonner";
+
+// --- Puter.js loader (client-side free AI, no API key needed) ---
+let puterPromise: Promise<any> | null = null;
+function loadPuter(): Promise<any> {
+  if (typeof window === "undefined") return Promise.reject(new Error("Puter requires a browser"));
+  if ((window as any).puter) return Promise.resolve((window as any).puter);
+  if (puterPromise) return puterPromise;
+  puterPromise = new Promise((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>('script[data-puter-js]');
+    const onReady = () => {
+      const p = (window as any).puter;
+      if (p) resolve(p);
+      else reject(new Error("Puter.js loaded but window.puter is missing"));
+    };
+    if (existing) {
+      existing.addEventListener("load", onReady, { once: true });
+      existing.addEventListener("error", () => reject(new Error("Failed to load Puter.js")), { once: true });
+      return;
+    }
+    const s = document.createElement("script");
+    s.src = "https://js.puter.com/v2/";
+    s.async = true;
+    s.dataset.puterJs = "true";
+    s.onload = onReady;
+    s.onerror = () => {
+      puterPromise = null;
+      reject(new Error("Failed to load Puter.js"));
+    };
+    document.head.appendChild(s);
+  });
+  return puterPromise;
+}
 import { PolarAngleAxis, PolarGrid, Radar, RadarChart } from "recharts";
 import {
   Sparkles,
@@ -131,13 +163,30 @@ CRITICAL RESTRICTION: Return ONLY the rewritten resume text itself. Absolutely n
 // --- Direct API call helper ---
 
 async function callAI(
-  provider: "openai" | "anthropic" | "gemini" | "custom",
+  provider: "puter" | "openai" | "anthropic" | "gemini" | "custom",
   apiKey: string,
   systemPrompt: string,
   userPrompt: string,
   customBaseUrl?: string,
   customModel?: string,
 ): Promise<string> {
+  if (provider === "puter") {
+    const puter = await loadPuter();
+    const resp: any = await puter.ai.chat(
+      [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt },
+      ],
+      { model: "gpt-4o-mini" },
+    );
+    // Puter returns { message: { content: string | [{text}] } } or a stringifiable object
+    const content = resp?.message?.content;
+    if (typeof content === "string") return content.trim();
+    if (Array.isArray(content) && content[0]?.text) return String(content[0].text).trim();
+    if (typeof resp === "string") return resp.trim();
+    return String(resp?.toString?.() ?? "").trim();
+  }
+
   if (!apiKey) {
     throw new Error(
       `API Key for ${provider === "custom" ? "Custom" : provider.toUpperCase()} is required. Please save it in the panel.`,
@@ -345,16 +394,23 @@ export function AIPanel() {
 
   // Key configurations helpers
   const activeKey =
-    selectedProvider === "openai"
-      ? openaiKey
-      : selectedProvider === "anthropic"
-        ? anthropicKey
-        : selectedProvider === "gemini"
-          ? geminiKey
-          : customKey;
-  const isKeySaved = !!activeKey;
+    selectedProvider === "puter"
+      ? "puter" // sentinel: no key required
+      : selectedProvider === "openai"
+        ? openaiKey
+        : selectedProvider === "anthropic"
+          ? anthropicKey
+          : selectedProvider === "gemini"
+            ? geminiKey
+            : customKey;
+  const isKeySaved = selectedProvider === "puter" ? true : !!activeKey;
 
   const handleSaveKey = () => {
+    if (selectedProvider === "puter") {
+      toast.info("Puter.js needs no key — you'll sign in on the first request.");
+      setShowKeysConfig(false);
+      return;
+    }
     if (selectedProvider === "openai") setOpenAIKey(activeKeyInput);
     else if (selectedProvider === "anthropic") setAnthropicKey(activeKeyInput);
     else if (selectedProvider === "gemini") setGeminiKey(activeKeyInput);
@@ -588,12 +644,16 @@ CRITICAL RESTRICTION: Return ONLY the cover letter in beautiful Markdown format 
             >
               <div className="flex items-center gap-2">
                 <Key className="size-3.5 text-indigo-400" />
-                <span className="text-xs font-semibold">AI Settings (BYOK)</span>
+                <span className="text-xs font-semibold">AI Settings</span>
                 <Badge
                   variant={isKeySaved ? "secondary" : "outline"}
                   className={`text-[10px] py-0 px-1.5 ${isKeySaved ? "bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/10 border-emerald-500/20" : "text-amber-400 border-amber-500/20"}`}
                 >
-                  {isKeySaved ? "Configured" : "Needs Key"}
+                  {selectedProvider === "puter"
+                    ? "Puter.js"
+                    : isKeySaved
+                      ? "BYOK · Configured"
+                      : "BYOK · Needs Key"}
                 </Badge>
               </div>
               <span className="text-[10px] text-muted-foreground underline hover:text-foreground">
@@ -603,103 +663,170 @@ CRITICAL RESTRICTION: Return ONLY the cover letter in beautiful Markdown format 
 
             {showKeysConfig && (
               <CardContent className="p-3.5 pt-0 space-y-3">
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-                    AI Provider
-                  </label>
-                  <select
-                    value={selectedProvider}
-                    onChange={(e) => setProvider(e.target.value as any)}
-                    className="w-full bg-secondary border border-border rounded-md text-xs py-1.5 px-2 focus:outline-none focus:ring-1 focus:ring-ring"
+                {/* Mode Toggle: Puter vs BYOK */}
+                <div className="grid grid-cols-2 gap-1.5 p-1 bg-secondary/60 rounded-lg border border-border">
+                  <button
+                    type="button"
+                    onClick={() => setProvider("puter")}
+                    className={cn(
+                      "text-[11px] font-semibold py-2 px-2 rounded-md transition-all text-left",
+                      selectedProvider === "puter"
+                        ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/40 shadow-sm"
+                        : "text-muted-foreground hover:text-foreground hover:bg-secondary",
+                    )}
                   >
-                    <option value="openai">OpenAI (GPT-4o-mini)</option>
-                    <option value="anthropic">Anthropic (Claude Haiku)</option>
-                    <option value="gemini">Google Gemini (1.5 Flash)</option>
-                    <option value="custom">OpenAI-Compatible (DeepSeek, etc.)</option>
-                  </select>
+                    <div className="flex items-center gap-1.5">
+                      <span>⚡ Puter.js</span>
+                      <span className="text-[9px] font-normal opacity-80">(default)</span>
+                    </div>
+                    <div className="text-[9px] font-normal opacity-70 mt-0.5">
+                      Free · No key · Sign in with Puter
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setProvider(selectedProvider === "puter" ? "openai" : selectedProvider)
+                    }
+                    className={cn(
+                      "text-[11px] font-semibold py-2 px-2 rounded-md transition-all text-left",
+                      selectedProvider !== "puter"
+                        ? "bg-indigo-500/15 text-indigo-300 ring-1 ring-indigo-500/40 shadow-sm"
+                        : "text-muted-foreground hover:text-foreground hover:bg-secondary",
+                    )}
+                  >
+                    <div>🔑 BYOK</div>
+                    <div className="text-[9px] font-normal opacity-70 mt-0.5">
+                      Your own OpenAI / Anthropic / Gemini key
+                    </div>
+                  </button>
                 </div>
 
-                {selectedProvider === "custom" && (
+                {selectedProvider === "puter" ? (
+                  <div className="rounded-md border border-emerald-500/20 bg-emerald-500/5 p-2.5 space-y-1">
+                    <p className="text-[11px] font-semibold text-emerald-400">
+                      No API key required
+                    </p>
+                    <p className="text-[10px] text-muted-foreground leading-normal">
+                      Puter.js runs AI in your browser. On your first request you'll be prompted to
+                      sign in to a free Puter account — usage is billed to Puter, not this app.
+                    </p>
+                    <a
+                      href="https://developer.puter.com/tutorials/free-unlimited-openai-api/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[10px] text-indigo-400 hover:underline inline-block"
+                    >
+                      Learn about Puter.js →
+                    </a>
+                  </div>
+                ) : (
                   <>
-                    <div className="space-y-1.5 animate-in fade-in duration-150">
+                    <div className="space-y-1.5">
                       <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-                        Base URL
+                        BYOK Provider
                       </label>
-                      <Input
-                        type="text"
-                        value={customBaseUrl}
-                        onChange={(e) => setCustomBaseUrl(e.target.value)}
-                        placeholder="https://api.deepseek.com/v1"
-                        className="text-xs h-8 font-mono"
-                      />
+                      <select
+                        value={selectedProvider}
+                        onChange={(e) => setProvider(e.target.value as any)}
+                        className="w-full bg-secondary border border-border rounded-md text-xs py-1.5 px-2 focus:outline-none focus:ring-1 focus:ring-ring"
+                      >
+                        <option value="openai">OpenAI (GPT-4o-mini)</option>
+                        <option value="anthropic">Anthropic (Claude Haiku)</option>
+                        <option value="gemini">Google Gemini (1.5 Flash)</option>
+                        <option value="custom">OpenAI-Compatible (DeepSeek, etc.)</option>
+                      </select>
                     </div>
-                    <div className="space-y-1.5 animate-in fade-in duration-150">
-                      <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-                        Model Name
-                      </label>
-                      <Input
-                        type="text"
-                        value={customModel}
-                        onChange={(e) => setCustomModel(e.target.value)}
-                        placeholder="deepseek-chat"
-                        className="text-xs h-8 font-mono"
-                      />
+
+                    {selectedProvider === "custom" && (
+                      <>
+                        <div className="space-y-1.5 animate-in fade-in duration-150">
+                          <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                            Base URL
+                          </label>
+                          <Input
+                            type="text"
+                            value={customBaseUrl}
+                            onChange={(e) => setCustomBaseUrl(e.target.value)}
+                            placeholder="https://api.deepseek.com/v1"
+                            className="text-xs h-8 font-mono"
+                          />
+                        </div>
+                        <div className="space-y-1.5 animate-in fade-in duration-150">
+                          <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                            Model Name
+                          </label>
+                          <Input
+                            type="text"
+                            value={customModel}
+                            onChange={(e) => setCustomModel(e.target.value)}
+                            placeholder="deepseek-chat"
+                            className="text-xs h-8 font-mono"
+                          />
+                        </div>
+                      </>
+                    )}
+
+                    <div className="space-y-1.5">
+                      <div className="flex justify-between items-center">
+                        <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                          API Key
+                        </label>
+                        <a
+                          href={
+                            selectedProvider === "openai"
+                              ? "https://platform.openai.com/api-keys"
+                              : selectedProvider === "anthropic"
+                                ? "https://console.anthropic.com/settings/keys"
+                                : selectedProvider === "gemini"
+                                  ? "https://aistudio.google.com/app/apikey"
+                                  : "https://platform.deepseek.com/"
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[9px] text-indigo-400 hover:underline flex items-center gap-0.5"
+                        >
+                          Get{" "}
+                          {selectedProvider === "custom"
+                            ? "Custom"
+                            : selectedProvider.toUpperCase()}{" "}
+                          Key
+                        </a>
+                      </div>
+                      <div className="flex gap-1.5">
+                        <div className="relative flex-1">
+                          <Input
+                            type={showKey ? "text" : "password"}
+                            value={activeKeyInput}
+                            onChange={(e) => setActiveKeyInput(e.target.value)}
+                            placeholder={`Paste ${selectedProvider === "custom" ? "Custom" : selectedProvider.toUpperCase()} API Key`}
+                            className="text-xs py-1 h-8 pr-8 font-mono"
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="absolute right-0 top-0 h-full px-2 py-1 text-muted-foreground hover:text-foreground"
+                            onClick={() => setShowKey(!showKey)}
+                          >
+                            {showKey ? (
+                              <EyeOff className="size-3.5" />
+                            ) : (
+                              <Eye className="size-3.5" />
+                            )}
+                          </Button>
+                        </div>
+                        <Button
+                          size="sm"
+                          onClick={handleSaveKey}
+                          className="h-8 text-xs bg-indigo-600 hover:bg-indigo-500 text-white"
+                        >
+                          Save
+                        </Button>
+                      </div>
                     </div>
                   </>
                 )}
-
-                <div className="space-y-1.5">
-                  <div className="flex justify-between items-center">
-                    <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-                      API Key
-                    </label>
-                    <a
-                      href={
-                        selectedProvider === "openai"
-                          ? "https://platform.openai.com/api-keys"
-                          : selectedProvider === "anthropic"
-                            ? "https://console.anthropic.com/settings/keys"
-                            : selectedProvider === "gemini"
-                              ? "https://aistudio.google.com/app/apikey"
-                              : "https://platform.deepseek.com/"
-                      }
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[9px] text-indigo-400 hover:underline flex items-center gap-0.5"
-                    >
-                      Get{" "}
-                      {selectedProvider === "custom" ? "Custom" : selectedProvider.toUpperCase()}{" "}
-                      Key
-                    </a>
-                  </div>
-                  <div className="flex gap-1.5">
-                    <div className="relative flex-1">
-                      <Input
-                        type={showKey ? "text" : "password"}
-                        value={activeKeyInput}
-                        onChange={(e) => setActiveKeyInput(e.target.value)}
-                        placeholder={`Paste ${selectedProvider === "custom" ? "Custom" : selectedProvider.toUpperCase()} API Key`}
-                        className="text-xs py-1 h-8 pr-8 font-mono"
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-0 top-0 h-full px-2 py-1 text-muted-foreground hover:text-foreground"
-                        onClick={() => setShowKey(!showKey)}
-                      >
-                        {showKey ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
-                      </Button>
-                    </div>
-                    <Button
-                      size="sm"
-                      onClick={handleSaveKey}
-                      className="h-8 text-xs bg-indigo-600 hover:bg-indigo-500 text-white"
-                    >
-                      Save
-                    </Button>
-                  </div>
-                </div>
                 <p className="text-[9px] text-muted-foreground leading-normal">
                   API keys are stored in your browser local storage. Requests are sent directly from
                   this browser to the selected provider. Do not use shared devices for sensitive
@@ -708,6 +835,7 @@ CRITICAL RESTRICTION: Return ONLY the cover letter in beautiful Markdown format 
               </CardContent>
             )}
           </Card>
+
 
           {/* Main AI Interaction Tabs */}
           <Tabs defaultValue={ENABLE_IMPROVE_TEXT ? "improve" : "job"} className="w-full">
