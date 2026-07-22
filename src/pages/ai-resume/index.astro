@@ -4,30 +4,42 @@ import { breadcrumbSchema, webApplicationSchema, softwareApplicationSchema } fro
 
 const capabilities = [
   {
+    title: "Recruiter review",
+    body: "Ask for a clear review of positioning, evidence, readability, and the gaps a recruiter will notice first.",
+  },
+  {
+    title: "Bullet quality feedback",
+    body: "Spot weak verbs, missing metrics, and vague scope directly in the editor—then improve one bullet or the full set.",
+  },
+  {
+    title: "Role-ready summaries",
+    body: "Turn your experience into a concise professional summary with the right tone for the opportunity.",
+  },
+  {
+    title: "Targeted rewrites",
+    body: "Select a sentence or bullet and ask for a tighter, more specific rewrite without giving up the original version.",
+  },
+  {
     title: "Job keyword checks",
-    body: "Paste an optional job description and review important terms that appear, are missing, or need stronger evidence in your resume.",
+    body: "Compare your Markdown against a job description to identify important terms that need credible supporting evidence.",
   },
   {
-    title: "Bullet rewrite suggestions",
-    body: "Turn vague responsibilities into sharper bullets with scope, action, and outcome while keeping your Markdown source under your control.",
-  },
-  {
-    title: "Cover-letter drafting",
-    body: "Draft a tailored cover letter from your resume and target role, then edit the output before sending anything.",
+    title: "From-scratch drafts",
+    body: "Use AI Studio to turn your raw career notes into a structured Markdown starting point, then make it yours.",
   },
 ];
 
 const privacyNotes = [
-  "Bring your own AI provider key instead of creating an MDResume account.",
-  "API keys are stored in your browser, not on an MDResume server.",
-  "AI requests happen only when you run a review, rewrite, or draft action.",
+  "Use OpenAI, Anthropic, Gemini, a compatible custom endpoint, or Puter.",
+  "Provider keys you enter are stored in your browser, not on an MDResume server.",
+  "AI requests happen only when you deliberately run a review, rewrite, or drafting action.",
   "You can keep using the editor, templates, preview, and PDF export without AI.",
 ];
 ---
 
 <BaseLayout
-  title="AI Resume Builder"
-  description="Use MDResume as a private BYOK AI resume builder and optimizer for keyword checks, bullet rewrite suggestions, and cover-letter drafts."
+  title="AI Resume Workspace"
+  description="Use MDResume AI Studio for recruiter review, bullet feedback, targeted rewrites, professional summaries, and job keyword checks."
   pathname="/ai-resume"
   imageAlt="MDResume AI resume builder and optimizer preview"
   schema={[
@@ -42,10 +54,10 @@ const privacyNotes = [
   <section class="page-hero">
     <div class="container">
       <span class="eyebrow">AI Resume</span>
-      <h1>Private AI resume tools for Markdown resumes</h1>
+      <h1>AI that helps you write the resume — not invent it.</h1>
       <p>
-        MDResume combines a Markdown resume builder with optional BYOK AI resume optimization. Review keyword
-        coverage, rewrite bullets, and draft a cover letter without turning the product into a hosted resume service.
+        MDResume combines a complete Markdown resume workspace with optional AI Studio. Review your positioning,
+        strengthen weak bullets, write a sharper summary, and tailor your draft while the source and final call stay yours.
       </p>
       <div class="hero-actions">
         <a class="button primary" href="/editor">Open Editor</a>
@@ -59,9 +71,9 @@ const privacyNotes = [
     <div class="container">
       <div class="section-header compact-header">
         <div>
-          <h2>AI resume optimization that stays practical</h2>
+          <h2>Useful AI at the exact point you need it</h2>
           <p class="section-lede">
-            Use AI for focused resume review tasks, then keep the final judgment and final wording in your hands.
+            From a single stubborn bullet to a full recruiter review, every AI action starts with your content and ends in an editable Markdown draft.
           </p>
         </div>
       </div>
@@ -79,11 +91,11 @@ const privacyNotes = [
   <section class="section border-top">
     <div class="container grid two">
       <article class="feature-card compact-card">
-        <span class="eyebrow">BYOK Privacy Model</span>
-        <h2>Bring your own key, keep control of the workflow</h2>
+        <span class="eyebrow">Provider choice & privacy</span>
+        <h2>Bring your own provider, keep control of the workflow</h2>
         <p>
-          MDResume is browser-first. AI is an optional layer for people who already have a provider key and want
-          a review pass while writing a resume in Markdown.
+          MDResume is browser-first. Connect the provider you prefer, use Puter for its connected experience, or skip AI entirely.
+          Your resume remains editable Markdown from the first note to the final PDF.
         </p>
       </article>
       <article class="feature-card compact-card">
@@ -99,32 +111,32 @@ const privacyNotes = [
     <div class="container">
       <div class="section-header compact-header">
         <div>
-          <h2>Use it with the rest of MDResume</h2>
+          <h2>A better resume workflow, before and after AI</h2>
           <p class="section-lede">
-            Start with strong structure first. Then use AI review when you have a job description or need a tighter draft.
+            Build a truthful source of record first. Then use feedback deliberately, preserve versions, and export the version you trust.
           </p>
         </div>
       </div>
       <div class="grid three step-grid">
         <article class="step-card">
           <div class="step-badge"><span class="step-num">1</span></div>
-          <h3>Pick a resume template</h3>
+          <h3>Build the source of truth</h3>
           <p>
-            Choose an <a href="/templates">ATS-friendly resume template</a> and keep the layout clean before optimizing content.
+            Start from an <a href="/examples">example</a>, import Markdown, or create a new resume in the workspace.
           </p>
         </article>
         <article class="step-card">
           <div class="step-badge"><span class="step-num">2</span></div>
-          <h3>Borrow from examples</h3>
+          <h3>Run a focused AI pass</h3>
           <p>
-            Study <a href="/examples">role-specific resume examples</a> for scope, metrics, section structure, and bullet density.
+            Use lint feedback, a targeted rewrite, or AI Studio—not a generic prompt—to improve what matters.
           </p>
         </article>
         <article class="step-card">
           <div class="step-badge"><span class="step-num">3</span></div>
-          <h3>Run a targeted AI pass</h3>
+          <h3>Keep the better version</h3>
           <p>
-            Use AI resume review for keyword coverage, missing evidence, bullet rewrites, and a tailored cover-letter draft.
+            Save a snapshot, compare the change, choose a professional <a href="/templates">theme</a>, and export a clean PDF.
           </p>
         </article>
       </div>
@@ -135,9 +147,9 @@ const privacyNotes = [
     <div class="container">
       <div class="section-header compact-header">
         <div>
-          <h2>Good AI resume work still needs good source material</h2>
+          <h2>Good AI resume work still needs your judgment</h2>
           <p class="section-lede">
-            These guides explain how to use AI suggestions without weakening the facts, specificity, or voice of your resume.
+            These guides explain how to use AI suggestions without weakening the facts, specificity, or voice that make your resume credible.
           </p>
         </div>
         <a class="button" href="/blog">Read the blog</a>
@@ -151,9 +163,9 @@ const privacyNotes = [
           </p>
         </article>
         <article class="faq-item">
-          <h3>Is MDResume a hosted AI resume service?</h3>
+          <h3>Does AI replace version history and review?</h3>
           <p>
-            No. MDResume is a browser-first Markdown resume builder. AI features use your provider key and are optional.
+            No. AI gives you a proposal, not a final answer. Use tabs, snapshots, diffs, and your own judgment to decide what belongs in the final resume.
           </p>
         </article>
       </div>

@@ -426,3 +426,5 @@ terms. The recruiter needs fast evidence. The hiring manager needs proof that yo
 Do not chase a mythical perfect score. Build a resume that tells the truth in the language of the role. Use the job
 description to choose emphasis, use Markdown to keep the source clean, use templates to keep the layout readable, and use
 AI only as a review tool. That combination is more durable than any keyword trick.
+
+For a practical starting point, use the [software engineer resume example](/examples/software-engineer-resume), follow the [Markdown resume writing guide](/how-to-write-a-markdown-resume), and review the final [Markdown resume PDF export](/markdown-resume-to-pdf) before sending an application.

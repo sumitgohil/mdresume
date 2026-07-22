@@ -61,7 +61,7 @@ Senior Software Engineer with 7+ years of experience building platform services,
 - Improved API response times by 55% by replacing nested database calls with cached read models.
 - Shipped internal dashboards used daily by support, finance, and revenue operations teams.
 - Built a typed integration SDK that reduced customer implementation time from three weeks to five days.
-- Added structured logging and service-level alerts that helped teams detect failed sync jobs within five minutes.
+- Added structured logging and service-level alerts, reducing failed-sync detection to under five minutes.
 - Collaborated with design and support to redesign account recovery flows, lowering manual recovery requests by 21%.
 
 ## Selected Projects
@@ -69,7 +69,7 @@ Senior Software Engineer with 7+ years of experience building platform services,
 ### Release Health Console
 
 - Built a deployment visibility dashboard combining CI status, error rate, incident links, and rollback signals.
-- Used by 40+ engineers during release reviews to identify risky deployments before customer impact.
+- Enabled 40+ engineers to identify risky deployments during release reviews before customer impact.
 
 ### API Contract Test Suite
 
@@ -132,7 +132,7 @@ Senior Frontend Engineer with 6+ years of experience building accessible product
 
 ### Design System Adoption Program
 
-- Created migration guides, codemods, and examples that helped 20 engineers replace one-off UI patterns.
+- Created migration guides, codemods, and examples that enabled 20 engineers to replace one-off UI patterns.
 - Established component quality criteria covering keyboard support, visual states, testing, and documentation.
 
 ### Enterprise Reporting Refresh
@@ -143,7 +143,7 @@ Senior Frontend Engineer with 6+ years of experience building accessible product
 ## Community & Mentoring
 
 - Mentored three frontend engineers on component design, accessibility review, and debugging production UI issues.
-- Hosted monthly UI quality reviews covering performance budgets, design consistency, and accessible interaction patterns.
+- Hosted monthly UI quality reviews for 9 product squads, covering performance budgets, design consistency, and accessible interaction patterns.
 
 ## Education
 
@@ -262,14 +262,14 @@ Senior Product Manager with 7 years of experience launching workflow products, a
 
 ### Activation Diagnostics
 
-- Used funnel analysis and customer interviews to identify the three highest-friction onboarding steps.
+- Analyzed funnels and customer interviews to identify the 3 highest-friction onboarding steps.
 - Shipped guided setup improvements that reduced time-to-first-value from 4.8 days to 2.9 days.
 
 ## Research & Communication
 
 - Conducted customer interviews with admins, finance operators, and implementation specialists.
-- Wrote concise PRDs with problem framing, non-goals, analytics plans, and rollout risks.
-- Presented product tradeoffs to executive stakeholders using customer evidence and revenue impact.
+- Wrote concise PRDs for 3 quarterly launches with problem framing, non-goals, analytics plans, and rollout risks.
+- Presented product tradeoffs for 3 quarterly bets to 12 executive stakeholders using customer evidence and revenue impact.
 
 ## Education
 
@@ -326,7 +326,7 @@ Junior Software Engineer with internship and project experience building React i
 ### Markdown Portfolio
 
 - Created a static portfolio generated from Markdown project files, frontmatter, and reusable layouts.
-- Added project writeups explaining problem, stack, tradeoffs, screenshots, and what was learned.
+- Added 8 project writeups explaining problem, stack, tradeoffs, screenshots, and what was learned.
 
 ### Budget Tracker API
 
@@ -400,7 +400,7 @@ Engineering Manager with 10 years across software delivery and people leadership
 
 - Designed interview rubrics for frontend, backend, and staff engineering candidates.
 - Conducted 80+ interviews with consistent scoring criteria and structured debriefs.
-- Mentored managers and tech leads on feedback, delegation, and writing actionable growth plans.
+- Mentored 6 managers and tech leads on feedback, delegation, and writing actionable growth plans.
 
 ## Education
 

@@ -163,10 +163,14 @@ export function webApplicationSchema() {
     featureList: [
       "Markdown resume editor",
       "ATS-friendly resume templates",
-      "PDF resume export",
-      "BYOK AI resume review",
+      "Selectable-text browser PDF resume export",
+      "AI Studio recruiter review and professional summaries",
+      "Bullet quality feedback and targeted AI rewrites",
       "Job description keyword checks",
-      "Cover letter drafting",
+      "Multiple resume workspaces and tabs",
+      "Version history, snapshots, restore, and comparison",
+      "Backup and restore",
+      "Optional Puter cloud sync and shareable resume pages",
     ],
     creator: {
       "@type": "Person",

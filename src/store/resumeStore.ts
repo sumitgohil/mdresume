@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { DEFAULT_THEME_ID, normalizeResumeTheme, type ResumeTheme } from "@/lib/themeRegistry";
+import type { ResumeSnippet } from "@/lib/resumeSnippets";
+
 
 export type { ResumeTheme };
 
@@ -22,6 +24,13 @@ export interface ResumeSettings {
   margins: MarginSize;
 }
 
+export interface ResumeSnapshot {
+  id: string;
+  createdAt: number;
+  markdown: string;
+  label: string;
+}
+
 export interface ResumeDoc {
   id: string;
   name: string;
@@ -29,16 +38,24 @@ export interface ResumeDoc {
   theme: ResumeTheme;
   settings: ResumeSettings;
   updatedAt: number;
+  snapshots?: ResumeSnapshot[];
+  hiddenSections?: string[];
 }
 
 interface ResumeState {
   resumes: Record<string, ResumeDoc>;
+  order: string[];
   activeId: string;
   viewMode: ViewMode;
   settingsOpen: boolean;
   themesOpen: boolean;
   aiPanelOpen: boolean;
-  selectedProvider: "openai" | "anthropic" | "gemini" | "custom";
+  commandPaletteOpen: boolean;
+  historyOpen: boolean;
+  outlineOpen: boolean;
+  zenMode: boolean;
+  customSnippets: ResumeSnippet[];
+  selectedProvider: "puter" | "openai" | "anthropic" | "gemini" | "custom";
   openaiKey: string;
   anthropicKey: string;
   geminiKey: string;
@@ -47,6 +64,10 @@ interface ResumeState {
   customModel: string;
   selectedText: string;
   isAutoAdjusting: boolean;
+  hasExportedPDF: boolean;
+  
+  puterUsername: string | null;
+  lastCloudSyncAt: number | null;
   // derived helpers
   setName: (name: string) => void;
   setMarkdown: (md: string) => void;
@@ -57,7 +78,11 @@ interface ResumeState {
   toggleSettings: () => void;
   toggleThemes: () => void;
   toggleAIPanel: () => void;
-  setProvider: (p: "openai" | "anthropic" | "gemini" | "custom") => void;
+  toggleCommandPalette: (open?: boolean) => void;
+  toggleHistory: (open?: boolean) => void;
+  toggleOutline: (open?: boolean) => void;
+  toggleZen: (on?: boolean) => void;
+  setProvider: (p: "puter" | "openai" | "anthropic" | "gemini" | "custom") => void;
   setOpenAIKey: (key: string) => void;
   setAnthropicKey: (key: string) => void;
   setGeminiKey: (key: string) => void;
@@ -66,8 +91,24 @@ interface ResumeState {
   setCustomModel: (model: string) => void;
   setSelectedText: (text: string) => void;
   setIsAutoAdjusting: (b: boolean) => void;
+  setHasExportedPDF: (b: boolean) => void;
+  
+  setPuterUsername: (u: string | null) => void;
+  setLastCloudSyncAt: (t: number | null) => void;
+  setHiddenSections: (sections: string[]) => void;
+  addSnippet: (snip: ResumeSnippet) => void;
+  updateSnippet: (id: string, patch: Partial<ResumeSnippet>) => void;
+  deleteSnippet: (id: string) => void;
   newResume: () => void;
+  createResumeFromMarkdown: (markdown: string, name: string) => string;
+  switchResume: (id: string) => void;
+  deleteResume: (id: string) => void;
+  duplicateResume: (id: string) => void;
+  forkFromSnapshot: (sourceId: string, snapshotId: string, name: string) => void;
+  saveSnapshot: (label?: string) => void;
+  restoreSnapshot: (snapshotId: string) => void;
 }
+
 
 export const DEFAULT_SETTINGS: ResumeSettings = {
   bodyFont: "Inter",
@@ -169,12 +210,18 @@ export const useResumeStore = create<ResumeState>()(
   persist(
     (set, get) => ({
       resumes: { [initialDoc.id]: initialDoc },
+      order: [initialDoc.id],
       activeId: initialDoc.id,
       viewMode: "split",
       settingsOpen: true,
       themesOpen: true,
       aiPanelOpen: false,
-      selectedProvider: "openai",
+      commandPaletteOpen: false,
+      historyOpen: false,
+      outlineOpen: true,
+      zenMode: false,
+      customSnippets: [],
+      selectedProvider: "puter",
       openaiKey: "",
       anthropicKey: "",
       geminiKey: "",
@@ -183,6 +230,11 @@ export const useResumeStore = create<ResumeState>()(
       customModel: "deepseek-chat",
       selectedText: "",
       isAutoAdjusting: false,
+      hasExportedPDF: false,
+      
+      puterUsername: null,
+      lastCloudSyncAt: null,
+
       setName: (name) =>
         set((s) => ({
           resumes: {
@@ -238,6 +290,33 @@ export const useResumeStore = create<ResumeState>()(
       toggleSettings: () => set((s) => ({ settingsOpen: !s.settingsOpen, aiPanelOpen: false })),
       toggleThemes: () => set((s) => ({ themesOpen: !s.themesOpen })),
       toggleAIPanel: () => set((s) => ({ aiPanelOpen: !s.aiPanelOpen, settingsOpen: false })),
+      toggleCommandPalette: (open) =>
+        set((s) => ({ commandPaletteOpen: open ?? !s.commandPaletteOpen })),
+      toggleHistory: (open) => set((s) => ({ historyOpen: open ?? !s.historyOpen })),
+      toggleOutline: (open) => set((s) => ({ outlineOpen: open ?? !s.outlineOpen })),
+      toggleZen: (on) => set((s) => ({ zenMode: on ?? !s.zenMode })),
+      setHiddenSections: (sections) =>
+        set((s) => ({
+          resumes: {
+            ...s.resumes,
+            [s.activeId]: {
+              ...s.resumes[s.activeId],
+              hiddenSections: sections,
+              updatedAt: Date.now(),
+            },
+          },
+        })),
+      addSnippet: (snip) =>
+        set((s) => ({ customSnippets: [...s.customSnippets, snip] })),
+      updateSnippet: (id, patch) =>
+        set((s) => ({
+          customSnippets: s.customSnippets.map((c) =>
+            c.id === id ? { ...c, ...patch } : c,
+          ),
+        })),
+      deleteSnippet: (id) =>
+        set((s) => ({ customSnippets: s.customSnippets.filter((c) => c.id !== id) })),
+
       setProvider: (selectedProvider) => set({ selectedProvider }),
       setOpenAIKey: (openaiKey) => set({ openaiKey }),
       setAnthropicKey: (anthropicKey) => set({ anthropicKey }),
@@ -247,13 +326,106 @@ export const useResumeStore = create<ResumeState>()(
       setCustomModel: (customModel) => set({ customModel }),
       setSelectedText: (selectedText) => set({ selectedText }),
       setIsAutoAdjusting: (isAutoAdjusting) => set({ isAutoAdjusting }),
+      setHasExportedPDF: (hasExportedPDF) => set({ hasExportedPDF }),
+      
+      setPuterUsername: (puterUsername) => set({ puterUsername }),
+      setLastCloudSyncAt: (lastCloudSyncAt) => set({ lastCloudSyncAt }),
       newResume: () => {
         const doc = makeDoc();
         set((s) => ({
           resumes: { ...s.resumes, [doc.id]: doc },
+          order: [...(s.order || Object.keys(s.resumes)), doc.id],
           activeId: doc.id,
         }));
       },
+      createResumeFromMarkdown: (markdown, name) => {
+        const doc = makeDoc({ markdown, name });
+        set((s) => ({
+          resumes: { ...s.resumes, [doc.id]: doc },
+          order: [...(s.order || Object.keys(s.resumes)), doc.id],
+          activeId: doc.id,
+        }));
+        return doc.id;
+      },
+      forkFromSnapshot: (sourceId, snapshotId, name) => {
+        const source = get().resumes[sourceId];
+        if (!source) return;
+        const snap = (source.snapshots || []).find((x) => x.id === snapshotId);
+        if (!snap) return;
+        const doc = makeDoc({
+          ...source,
+          id: makeId(),
+          name,
+          markdown: snap.markdown,
+          snapshots: [],
+          updatedAt: Date.now(),
+        });
+        set((s) => ({
+          resumes: { ...s.resumes, [doc.id]: doc },
+          order: [...(s.order || Object.keys(s.resumes)), doc.id],
+          activeId: doc.id,
+        }));
+      },
+      switchResume: (id) =>
+        set((s) => (s.resumes[id] ? { activeId: id } : {})),
+      duplicateResume: (id) => {
+        const source = get().resumes[id];
+        if (!source) return;
+        const copy = makeDoc({
+          ...source,
+          id: makeId(),
+          name: `${source.name} (copy)`,
+          snapshots: [],
+          updatedAt: Date.now(),
+        });
+        set((s) => ({
+          resumes: { ...s.resumes, [copy.id]: copy },
+          order: [...(s.order || Object.keys(s.resumes)), copy.id],
+          activeId: copy.id,
+        }));
+      },
+      deleteResume: (id) =>
+        set((s) => {
+          const ids = (s.order || Object.keys(s.resumes)).filter((x) => x !== id);
+          if (ids.length === 0) return {};
+          const { [id]: _removed, ...rest } = s.resumes;
+          return {
+            resumes: rest,
+            order: ids,
+            activeId: s.activeId === id ? ids[0] : s.activeId,
+          };
+        }),
+      saveSnapshot: (label) =>
+        set((s) => {
+          const doc = s.resumes[s.activeId];
+          if (!doc) return {};
+          const snaps = doc.snapshots || [];
+          const last = snaps[snaps.length - 1];
+          if (last && last.markdown === doc.markdown) return {};
+          const snap: ResumeSnapshot = {
+            id: makeId(),
+            createdAt: Date.now(),
+            markdown: doc.markdown,
+            label: label || new Date().toLocaleString(),
+          };
+          const next = [...snaps, snap].slice(-10);
+          return {
+            resumes: { ...s.resumes, [s.activeId]: { ...doc, snapshots: next } },
+          };
+        }),
+      restoreSnapshot: (snapshotId) =>
+        set((s) => {
+          const doc = s.resumes[s.activeId];
+          if (!doc) return {};
+          const snap = (doc.snapshots || []).find((x) => x.id === snapshotId);
+          if (!snap) return {};
+          return {
+            resumes: {
+              ...s.resumes,
+              [s.activeId]: { ...doc, markdown: snap.markdown, updatedAt: Date.now() },
+            },
+          };
+        }),
     }),
     {
       name: "resumeos-store-v2",
@@ -265,10 +437,13 @@ export const useResumeStore = create<ResumeState>()(
             { ...doc, theme: normalizeResumeTheme(doc.theme) },
           ]),
         );
-        return { ...current, ...state, resumes } as ResumeState;
+        const order = state.order && state.order.length > 0
+          ? state.order.filter((id) => resumes[id])
+          : Object.keys(resumes);
+        return { ...current, ...state, resumes, order } as ResumeState;
       },
       partialize: (state) => {
-        const { selectedText, isAutoAdjusting, ...rest } = state;
+        const { selectedText, isAutoAdjusting, commandPaletteOpen, historyOpen, ...rest } = state;
         return rest;
       },
     },

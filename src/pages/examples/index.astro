@@ -40,9 +40,11 @@ import { examples, findTemplate } from "@/data/resume";
                 <span class="template-audience">
                   Layout: <strong>{template.name}</strong>
                 </span>
-                <a class="card-cta-btn" href={`/editor?example=${example.id}`}>
-                  Edit example ->
-                </a>
+                <div class="card-action-row">
+                  {example.id === "software-engineer" && <a class="card-cta-btn" href="/examples/software-engineer-resume">View example →</a>}
+                  {example.id === "backend-engineer" && <a class="card-cta-btn" href="/examples/backend-engineer-resume">View example →</a>}
+                  <a class="card-cta-btn" href={`/editor?example=${example.id}`}>Edit example →</a>
+                </div>
               </div>
             </div>
           </article>

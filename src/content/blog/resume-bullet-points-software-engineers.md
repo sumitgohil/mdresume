@@ -686,3 +686,5 @@ usually the easiest wins. Replace each one with a concrete answer to this questi
 
 That question is the heart of technical resume writing. It helps the ATS find relevant terms, helps recruiters scan the
 resume faster, and gives hiring managers a reason to ask deeper interview questions about work you can actually defend.
+
+See the complete [software engineer resume example](/examples/software-engineer-resume) for these principles in context, or use the [Markdown resume guide](/how-to-write-a-markdown-resume) to keep your source easy to revise.

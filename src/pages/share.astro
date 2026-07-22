@@ -1,0 +1,46 @@
+---
+import "@/styles.css";
+import { SharedResumeView } from "@/components/SharedResumeView";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Shared resume · MDResume</title>
+  </head>
+  <body>
+    <SharedResumeView client:load />
+    <style is:global>
+      body {
+        margin: 0;
+        background: #f4f4f5;
+        min-height: 100svh;
+      }
+      .shared-shell {
+        padding: 32px 16px;
+        display: flex;
+        justify-content: center;
+      }
+      .shared-shell .resume-container {
+        max-width: 900px;
+        background: white;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      }
+      .shared-card {
+        max-width: 480px;
+        padding: 32px;
+        border-radius: 14px;
+        background: white;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+        font-family: system-ui;
+        color: #111;
+      }
+      .shared-card h1 { margin: 0 0 8px; font-size: 20px; }
+      .shared-card a { color: #0369a1; }
+    </style>
+  </body>
+</html>

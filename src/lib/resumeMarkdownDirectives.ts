@@ -16,8 +16,8 @@ const RESUME_DIRECTIVE_CLASSES: Record<string, string> = {
 };
 
 export const remarkResumeDirectives: Plugin = () => {
-  return (tree) => {
-    visit(tree, ["textDirective", "leafDirective", "containerDirective"], (node: DirectiveNode) => {
+  return (tree: any) => {
+    visit(tree, ["textDirective", "leafDirective", "containerDirective"] as any, (node: any) => {
       const className = RESUME_DIRECTIVE_CLASSES[node.name];
       if (!className) return;
 

@@ -10,14 +10,37 @@ import {
   Download,
   Upload,
   Sparkles,
+  History,
+  Command as CmdIcon,
+  Focus,
+  MoreHorizontal,
+  DatabaseBackup,
+  ListPlus,
+  Cloud,
+  Wand2,
 } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { downloadMarkdown, getImportedResumeName, isMarkdownFile } from "@/lib/markdownFiles";
 import { toast } from "sonner";
 
-export function Navbar() {
+interface NavbarProps {
+  onOpenSnippets: () => void;
+  onOpenBackup: () => void;
+  onOpenAIStudio: () => void;
+  onOpenPuterCloud: () => void;
+  onPrint: () => void;
+}
+
+export function Navbar({ onOpenSnippets, onOpenBackup, onOpenAIStudio, onOpenPuterCloud, onPrint }: NavbarProps) {
   const doc = useActiveResume();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const {
@@ -29,6 +52,10 @@ export function Navbar() {
     aiPanelOpen,
     toggleAIPanel,
     importMarkdown,
+    toggleCommandPalette,
+    toggleHistory,
+    toggleZen,
+    puterUsername,
   } = useResumeStore();
 
   const handleExportMarkdown = () => {
@@ -44,25 +71,22 @@ export function Navbar() {
         return;
       }
     }
-
     window.location.assign("/");
   };
 
+
   const handleImportMarkdown = async (file: File | undefined) => {
     if (!file) return;
-
     if (!isMarkdownFile(file)) {
       toast.error("Please import a .md or .markdown file.");
       return;
     }
-
     try {
       const markdown = await file.text();
       if (!markdown.trim()) {
         toast.error("That Markdown file is empty.");
         return;
       }
-
       importMarkdown(markdown, getImportedResumeName(markdown, file.name));
       toast.success("Markdown imported into the active resume.");
     } catch {
@@ -87,24 +111,9 @@ export function Navbar() {
       <div className="h-6 w-px bg-border mx-1" />
 
       <div className="flex items-center bg-secondary rounded-lg p-1 gap-1">
-        <ViewToggle
-          icon={Code2}
-          label="Editor"
-          active={viewMode === "editor"}
-          onClick={() => setViewMode("editor")}
-        />
-        <ViewToggle
-          icon={Columns2}
-          label="Split"
-          active={viewMode === "split"}
-          onClick={() => setViewMode("split")}
-        />
-        <ViewToggle
-          icon={Eye}
-          label="Preview"
-          active={viewMode === "preview"}
-          onClick={() => setViewMode("preview")}
-        />
+        <ViewToggle icon={Code2} label="Editor" active={viewMode === "editor"} onClick={() => setViewMode("editor")} />
+        <ViewToggle icon={Columns2} label="Split" active={viewMode === "split"} onClick={() => setViewMode("split")} />
+        <ViewToggle icon={Eye} label="Preview" active={viewMode === "preview"} onClick={() => setViewMode("preview")} />
       </div>
 
       <div className="h-6 w-px bg-border mx-1" />
@@ -124,12 +133,62 @@ export function Navbar() {
       <Button
         variant="ghost"
         size="sm"
+        onClick={() => toggleCommandPalette(true)}
+        className="gap-2"
+        title="Command palette (⌘K)"
+      >
+        <CmdIcon className="size-4" />
+        <span className="hidden xl:inline">⌘K</span>
+      </Button>
+
+      <Button variant="ghost" size="sm" onClick={() => toggleHistory(true)} className="gap-2" title="Version history">
+        <History className="size-4" />
+        <span className="hidden xl:inline">History</span>
+      </Button>
+
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => toggleZen(true)}
+        className="gap-2"
+        title="Zen mode (⌘.)"
+      >
+        <Focus className="size-4" />
+        <span className="hidden xl:inline">Zen</span>
+      </Button>
+
+      <Button
+        variant="ghost"
+        size="sm"
         onClick={toggleAIPanel}
         className={cn("gap-2", aiPanelOpen && "bg-secondary text-indigo-400")}
       >
         <Sparkles className="size-4 text-indigo-400 fill-indigo-400" />
-        AI Tools
+        AI
       </Button>
+
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={onOpenAIStudio}
+        className="gap-2"
+        title="AI Studio: recruiter review, summary, from-scratch"
+      >
+        <Wand2 className="size-4 text-violet-400" />
+        <span className="hidden xl:inline">Studio</span>
+      </Button>
+
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={onOpenPuterCloud}
+        className={cn("gap-2", puterUsername && "text-sky-400")}
+        title={puterUsername ? `Puter Cloud (${puterUsername})` : "Puter Cloud: share & sync"}
+      >
+        <Cloud className="size-4" />
+        <span className="hidden xl:inline">Cloud</span>
+      </Button>
+
 
       <input
         ref={fileInputRef}
@@ -139,38 +198,47 @@ export function Navbar() {
         onChange={(event) => handleImportMarkdown(event.target.files?.[0])}
       />
 
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => fileInputRef.current?.click()}
-        className="gap-2"
-      >
-        <Upload className="size-4" />
-        Import .md
-      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="sm" className="gap-2" title="More">
+            <MoreHorizontal className="size-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuItem onClick={() => fileInputRef.current?.click()}>
+            <Upload className="size-4 mr-2" /> Import .md
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={handleExportMarkdown}>
+            <Download className="size-4 mr-2" /> Export .md
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={onOpenSnippets}>
+            <ListPlus className="size-4 mr-2" /> Snippet manager…
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={onOpenBackup}>
+            <DatabaseBackup className="size-4 mr-2" /> Backup & restore…
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
 
-      <Button variant="ghost" size="sm" onClick={handleExportMarkdown} className="gap-2">
-        <Download className="size-4" />
-        Export .md
-      </Button>
-
-      <Button variant="ghost" size="sm" onClick={toggleSettings} className="gap-2">
+      <Button variant="ghost" size="sm" onClick={toggleSettings} className="gap-2" title="Settings">
         <SettingsIcon className="size-4" />
-        Settings
+        <span className="hidden xl:inline">Settings</span>
       </Button>
+
 
       <Button variant="outline" size="sm" onClick={newResume} className="gap-2">
         <Plus className="size-4" />
-        New Resume
+        New
       </Button>
 
       <Button
         size="sm"
-        onClick={() => window.print()}
+        onClick={onPrint}
         className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
       >
         <Download className="size-4" />
-        Save as PDF
+        Save PDF
       </Button>
     </header>
   );
