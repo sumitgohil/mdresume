@@ -29,7 +29,12 @@ test("@a11y public homepage has no serious accessibility violations", async ({ p
 
 test("@visual homepage remains visually stable", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveScreenshot("homepage-desktop.png", { fullPage: true, animations: "disabled" });
+  await expect(page).toHaveScreenshot("homepage-desktop.png", {
+    fullPage: true,
+    animations: "disabled",
+    // CI uses Linux while the checked-in baseline was captured on macOS.
+    maxDiffPixelRatio: 0.03,
+  });
 });
 
 test("public navigation reaches the template gallery", async ({ page }) => {
