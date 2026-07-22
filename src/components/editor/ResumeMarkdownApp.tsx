@@ -99,7 +99,7 @@ export function ResumeMarkdownApp() {
   }
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-background text-foreground overflow-hidden">
+    <div data-testid="resume-workspace" className="h-screen w-screen flex flex-col bg-background text-foreground overflow-hidden">
       {!zenMode && (
         <Navbar
           onOpenSnippets={() => setSnippetsOpen(true)}
@@ -135,7 +135,7 @@ export function ResumeMarkdownApp() {
             >
               <PaneHeader label="LIVE PREVIEW" />
               <div className="flex-1 overflow-auto">
-                <div className="resume-workspace-preview relative mx-auto my-8 shadow-xl bg-white rounded-sm border border-border w-fit">
+                <div data-testid="interactive-resume-preview" className="resume-workspace-preview relative mx-auto my-8 shadow-xl bg-white rounded-sm border border-border w-fit">
                   <ResumePreview />
                   <PageBreakOverlay />
                 </div>
@@ -147,7 +147,7 @@ export function ResumeMarkdownApp() {
         {aiPanelOpen && !zenMode && <AIPanel />}
       </main>
       {/* Keep print rendering out of the interactive pane and its layout wrappers. */}
-      <div className="resume-print-only" aria-hidden="true">
+      <div data-testid="print-resume-preview" className="resume-print-only" aria-hidden="true">
         <ResumePreview />
       </div>
       {!zenMode && <StatusBar />}
